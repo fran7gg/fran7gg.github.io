@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt">
 <head>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'unsafe-hashes' 'sha256-e3crxhGYgYKkLtZrlrGt/MClfO2VyYzHk+HTR3jJJyw=' https://ajax.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://www.googletagmanager.com https://www.google-analytics.com https://region1.google-analytics.com https://analytics.google.com; media-src 'self' blob: https:; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com; form-action 'self'; upgrade-insecure-requests">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/png" sizes="48x48" href="./favicon-48.png?v=20261111-1">
@@ -290,10 +291,6 @@
             }
 
             function mensagemErroAutenticacao(error) {
-                const detalhes = error?.response?.data;
-                const campoSenha = detalhes?.password;
-                if (campoSenha?.message) return campoSenha.message;
-                if (campoSenha && typeof campoSenha === "string") return campoSenha;
                 if (error?.status === 400) return "E-mail ou palavra-passe inválidos.";
                 return "Não foi possível criar ou iniciar a conta. Confirme os dados e tente novamente.";
             }
@@ -334,7 +331,7 @@
                     await mostrarPainelAutorizado(result.data);
                     await pedirPermissaoNotificacao();
                 } catch (error) {
-                    console.error("Não foi possível autenticar no painel:", error);
+                    console.error("Não foi possível autenticar no painel.");
                     loginAviso.textContent = mensagemErroAutenticacao(error);
                 } finally {
                     botao.disabled = false;
@@ -371,8 +368,8 @@
                     criarContaAviso.textContent =
                         "Conta criada. Envia o pedido pelo WhatsApp e aguarda a aprovação de um administrador.";
                 } catch (error) {
-                    console.error("Não foi possível criar a conta de agente.", error);
-                    criarContaAviso.textContent = error.message ||
+                    console.error("Não foi possível criar a conta de agente.");
+                    criarContaAviso.textContent =
                         "Não foi possível criar a conta. Confirma os dados e tenta novamente.";
                 } finally {
                     botao.disabled = false;
@@ -503,7 +500,7 @@
                         listaContas.appendChild(row);
                     });
                 } catch (error) {
-                    console.error("Não foi possível carregar as contas para gestão.", error);
+                    console.error("Não foi possível carregar as contas para gestão.");
                     mostrarEstadoContas("Não foi possível carregar as contas. Confirma as migrações de gestão de contas e suporte.", true);
                 } finally {
                     atualizarContas.disabled = false;
@@ -542,7 +539,7 @@
                     if (result.error) throw result.error;
                     await carregarContas();
                 } catch (error) {
-                    console.error("Não foi possível alterar a função da conta.", error);
+                    console.error("Não foi possível alterar a função da conta.");
                     window.alert("Não foi possível alterar a função. Tenta novamente mais tarde ou contacta o suporte técnico.");
                     button.disabled = false;
                 }
@@ -634,7 +631,7 @@
                         container.appendChild(criarCard(msg));
                     });
                 } catch (error) {
-                    console.error("Não foi possível carregar o suporte:", error);
+                    console.error("Não foi possível carregar o suporte.");
                     mostrarEstado("Não foi possível carregar as mensagens. Tenta novamente mais tarde.", true);
                 }
             }
@@ -678,7 +675,7 @@
                         document.createTextNode(resposta + " (por " + agenteNome + ")")
                     );
                 } catch (error) {
-                    console.error("Não foi possível responder:", error);
+                    console.error("Não foi possível responder.");
                     aviso.textContent = "Não foi possível guardar a resposta. Tenta novamente mais tarde.";
                 } finally {
                     botao.disabled = false;
@@ -706,7 +703,7 @@
                         carregarMensagens();
                         }).subscribe();
                 } catch (error) {
-                    console.error("Não foi possível activar o Realtime do suporte:", error);
+                    console.error("Não foi possível activar o Realtime do suporte.");
                 }
             }
 
@@ -754,7 +751,7 @@
             botaoMostrarCriar.addEventListener("click", function () { mostrarAcesso(true); });
             sair.addEventListener("click", function () {
                 window.Fran7Auth.terminarSessao().catch(function(error) {
-                    console.error("Não foi possível terminar a sessão do painel.", error);
+                    console.error("Não foi possível terminar a sessão do painel.");
                 });
                 perfilAcesso = null;
                 perfilPopup.hidden = true;
@@ -790,7 +787,7 @@
                 await mostrarPainelAutorizado(profileResult.data);
                 await pedirPermissaoNotificacao();
             }).catch(function(error) {
-                console.error("Não foi possível restaurar a sessão do painel.", error);
+                console.error("Não foi possível restaurar a sessão do painel.");
             });
         
         })();

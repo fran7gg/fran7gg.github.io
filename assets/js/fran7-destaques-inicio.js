@@ -3,7 +3,9 @@
 
     const CATEGORY = "destaques";
     const productSearch = window.Fran7ProductSearch;
-    const grid = document.querySelector("#produtos .produtos-grid");
+    const grid = document.getElementById("produtosGrid");
+    const holidayDialog = document.getElementById("boasFestasDialog");
+    const holidayProducts = document.getElementById("boasFestasProducts");
     const searchForm = document.getElementById("pesquisaInicio");
     const searchInput = document.getElementById("pesquisarProdutos");
     const searchStatus = document.getElementById("pesquisaInicioEstado");
@@ -15,6 +17,7 @@
     let allProductsPromise = null;
     let searchSequence = 0;
     let searchTimer = null;
+    let holidayAnnouncementShown = false;
 
     function mostrarEstado(message) {
         if (!grid) {
@@ -36,6 +39,40 @@
                     .normalize("NFD")
                     .replace(/[\u0300-\u036f]/g, "");
             });
+    }
+
+    function obterProdutosFestas(records) {
+        const namedRecords = records.map(function(record) {
+            return {
+                record: record,
+                name: normalizarCategoria(record.texto)[0] || ""
+            };
+        });
+
+        function encontrarProduto(name) {
+            return (namedRecords.find(function(item) {
+                return item.name === name;
+            }) || namedRecords.find(function(item) {
+                return item.name.indexOf(name + " ") === 0;
+            }) || {}).record || null;
+        }
+
+        const tshirt = namedRecords.find(function(item) {
+            return item.name.indexOf("t-shirt") === 0 ||
+                item.name.indexOf("tshirt") === 0 ||
+                item.name.indexOf("camiseta") === 0 ||
+                item.name.indexOf("shirt") === 0 ||
+                item.name.indexOf("tribe") === 0;
+        })?.record || null;
+
+        return [
+            encontrarProduto("bone"),
+            tshirt
+        ].filter(function(record, index, products) {
+            return record && products.findIndex(function(candidate) {
+                return candidate && candidate.id === record.id;
+            }) === index;
+        });
     }
 
     function produtoCorresponde(record, query) {
@@ -222,6 +259,101 @@
         }));
     }
 
+    function criarCartaoAnuncio(record) {
+        const name = typeof record.texto === "string" ? record.texto.trim() : "";
+        const variants = record.fran7_variants || [];
+        const defaultVariant = variants.find(function(variant) {
+            return variant.tamanho && Number(variant.stock) > 0;
+        }) || variants.find(function(variant) {
+            return Boolean(variant.tamanho);
+        }) || null;
+        const imageVariant = variants.find(function(variant) {
+            return Number(variant.stock) > 0 && variant.imagem;
+        }) || variants.find(function(variant) {
+            return Boolean(variant.imagem);
+        }) || defaultVariant;
+        const imageUrl = imageVariant?.imagem || record.imagem;
+
+        if (!record.id || !name || typeof imageUrl !== "string" || !imageUrl.trim()) {
+            console.error("Produto do anúncio de Boas Festas ignorado: faltam dados.", record.id);
+            return null;
+        }
+
+        const article = document.createElement("article");
+        article.className = "boas-festas-item";
+        const image = document.createElement("img");
+        image.src = imageUrl;
+        image.alt = name;
+        image.loading = "eager";
+        image.decoding = "async";
+        const title = document.createElement("h3");
+        title.textContent = name;
+        const price = document.createElement("p");
+        price.textContent = formatarPreco(defaultVariant ? defaultVariant.preco : record.preco)
+            || "Consultar preço";
+        const viewButton = document.createElement("button");
+        viewButton.className = "boas-festas-view";
+        viewButton.type = "button";
+        viewButton.textContent = "Ver nos destaques";
+        viewButton.setAttribute("aria-label", "Ver " + name + " nos destaques");
+        viewButton.addEventListener("click", function() {
+            if (holidayDialog?.open) {
+                holidayDialog.close();
+            }
+            const productCard = Array.from(grid.querySelectorAll(".produto[data-product-id]"))
+                .find(function(card) {
+                    return card.dataset.productId === record.id;
+                });
+            const target = productCard || grid;
+            target.scrollIntoView({ behavior: "smooth", block: "center" });
+            if (productCard) {
+                productCard.classList.add("boas-festas-product-target");
+                window.setTimeout(function() {
+                    productCard.classList.remove("boas-festas-product-target");
+                }, 1800);
+            }
+        });
+        article.append(image, title, price, viewButton);
+        return article;
+    }
+
+    function mostrarAnuncioFestas(records) {
+        if (!holidayDialog || !holidayProducts || holidayAnnouncementShown) {
+            return;
+        }
+
+        const products = obterProdutosFestas(records);
+        const cards = products.map(criarCartaoAnuncio).filter(Boolean);
+        if (cards.length !== 2) {
+            console.warn("Anúncio de Boas Festas não exibido: não foi possível carregar o boné e a T-shirt.");
+            return;
+        }
+        if (typeof holidayDialog.showModal !== "function") {
+            console.error("Este navegador não suporta a janela de anúncio de Boas Festas.");
+            return;
+        }
+
+        holidayProducts.replaceChildren.apply(holidayProducts, cards);
+        holidayAnnouncementShown = true;
+        holidayDialog.showModal();
+    }
+
+    function configurarAnuncioFestas() {
+        if (!holidayDialog) {
+            return;
+        }
+        holidayDialog.querySelectorAll("[data-boas-festas-close]").forEach(function(button) {
+            button.addEventListener("click", function() {
+                holidayDialog.close();
+            });
+        });
+        holidayDialog.addEventListener("click", function(event) {
+            if (event.target === holidayDialog) {
+                holidayDialog.close();
+            }
+        });
+    }
+
     async function carregarTodosProdutos() {
         if (allProducts) {
             return allProducts;
@@ -382,9 +514,11 @@
             productsSubtitle.textContent = "Peças selecionadas da FRAN7.";
             renderizarProdutos(highlightedProducts, "Ainda não há produtos em destaque.");
         }
+        mostrarAnuncioFestas(highlightedProducts);
     }
 
     iniciarPesquisa();
+    configurarAnuncioFestas();
     carregarDestaques().catch(function(error) {
         console.error("Não foi possível carregar os destaques do Supabase.", error);
         if (!searchInput?.value.trim()) {

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt">
 <head>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'unsafe-hashes' 'sha256-CmrTrCH4aoOg63DP84AtDl/A1O5GW52xfBg0z8Hvqgs=' https://ajax.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://www.googletagmanager.com https://www.google-analytics.com https://region1.google-analytics.com https://analytics.google.com; media-src 'self' blob: https:; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com; form-action 'self'; upgrade-insecure-requests">
     <link rel="stylesheet" href="assets/css/consentimento-cookies.css?v=20261031-1">
     <script defer src="assets/js/consentimento-cookies.js?v=20261031-1"></script>
 
@@ -482,7 +483,9 @@
 
         const categoria =
             new URLSearchParams(window.location.search).get("categoria");
-        const colecao = colecoes[categoria];
+        const colecao = Object.prototype.hasOwnProperty.call(colecoes, categoria)
+            ? colecoes[categoria]
+            : null;
         const conteudo = document.getElementById("conteudoColecao");
 
         if (!colecao) {
@@ -497,36 +500,80 @@
         } else {
             document.title = `${colecao.titulo} | FRAN7`;
             document.querySelector(`[data-categoria-link="${categoria}"]`)
-                .setAttribute("aria-current", "page");
+                ?.setAttribute("aria-current", "page");
 
             window.FRAN7_COLLECTION_PAGE = colecao;
-            conteudo.innerHTML = `
-                <section class="introducao" aria-labelledby="tituloColecao">
-                    <div class="introducao-texto">
-                        <p class="etiqueta">${colecao.etiqueta}</p>
-                        <h1 id="tituloColecao">${colecao.titulo}</h1>
-                        <p>${colecao.descricao}</p>
-                    </div>
-                    <img class="imagem-capa" src="${colecao.capa}" alt="Coleção FRAN7 ${colecao.titulo.toLowerCase()}">
-                </section>
-                <form class="pesquisa-inicio" id="pesquisaProdutosForm" role="search">
-                    <label class="sr-only" for="pesquisaProdutos">Pesquisar produtos nesta coleção</label>
-                    <input
-                        type="search"
-                        id="pesquisaProdutos"
-                        name="pesquisa"
-                        placeholder="Pesquisar produtos nesta coleção..."
-                        autocomplete="off"
-                        aria-controls="produtosColecaoGrid"
-                    >
-                    <button type="submit">PESQUISAR</button>
-                </form>
-                <p class="pesquisa-inicio-estado" id="pesquisaProdutosEstado" role="status" aria-live="polite" hidden></p>
-                <p class="aviso-disponibilidade">Os tamanhos e a disponibilidade podem variar. Confirma os detalhes connosco antes do pedido.</p>
-                <section class="produtos-grid" id="produtosColecaoGrid" aria-label="Modelos da coleção ${colecao.titulo}">
-                    <p class="estado-colecao" role="status">A carregar produtos...</p>
-                </section>
-            `;
+            const introduction = document.createElement("section");
+            introduction.className = "introducao";
+            introduction.setAttribute("aria-labelledby", "tituloColecao");
+
+            const introductionText = document.createElement("div");
+            introductionText.className = "introducao-texto";
+            const label = document.createElement("p");
+            label.className = "etiqueta";
+            label.textContent = colecao.etiqueta;
+            const title = document.createElement("h1");
+            title.id = "tituloColecao";
+            title.textContent = colecao.titulo;
+            const description = document.createElement("p");
+            description.textContent = colecao.descricao;
+            introductionText.append(label, title, description);
+
+            const cover = document.createElement("img");
+            cover.className = "imagem-capa";
+            cover.src = colecao.capa;
+            cover.alt = "Coleção FRAN7 " + colecao.titulo.toLowerCase();
+            introduction.append(introductionText, cover);
+
+            const searchForm = document.createElement("form");
+            searchForm.className = "pesquisa-inicio";
+            searchForm.id = "pesquisaProdutosForm";
+            searchForm.setAttribute("role", "search");
+            const searchLabel = document.createElement("label");
+            searchLabel.className = "sr-only";
+            searchLabel.htmlFor = "pesquisaProdutos";
+            searchLabel.textContent = "Pesquisar produtos nesta coleção";
+            const searchInput = document.createElement("input");
+            searchInput.type = "search";
+            searchInput.id = "pesquisaProdutos";
+            searchInput.name = "pesquisa";
+            searchInput.placeholder = "Pesquisar produtos nesta coleção...";
+            searchInput.autocomplete = "off";
+            searchInput.setAttribute("aria-controls", "produtosColecaoGrid");
+            const searchButton = document.createElement("button");
+            searchButton.type = "submit";
+            searchButton.textContent = "PESQUISAR";
+            searchForm.append(searchLabel, searchInput, searchButton);
+
+            const searchStatus = document.createElement("p");
+            searchStatus.className = "pesquisa-inicio-estado";
+            searchStatus.id = "pesquisaProdutosEstado";
+            searchStatus.setAttribute("role", "status");
+            searchStatus.setAttribute("aria-live", "polite");
+            searchStatus.hidden = true;
+
+            const availability = document.createElement("p");
+            availability.className = "aviso-disponibilidade";
+            availability.textContent =
+                "Os tamanhos e a disponibilidade podem variar. Confirma os detalhes connosco antes do pedido.";
+
+            const productGrid = document.createElement("section");
+            productGrid.className = "produtos-grid";
+            productGrid.id = "produtosColecaoGrid";
+            productGrid.setAttribute("aria-label", "Modelos da coleção " + colecao.titulo);
+            const loadingStatus = document.createElement("p");
+            loadingStatus.className = "estado-colecao";
+            loadingStatus.setAttribute("role", "status");
+            loadingStatus.textContent = "A carregar produtos...";
+            productGrid.appendChild(loadingStatus);
+
+            conteudo.replaceChildren(
+                introduction,
+                searchForm,
+                searchStatus,
+                availability,
+                productGrid
+            );
         }
     </script>
     <script src="assets/js/fran7-checkout-config.js?v=20261111-2"></script>

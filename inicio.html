@@ -74,10 +74,10 @@
     <link rel="stylesheet" href="assets/css/detalhe-produto.css?v=20261115-2">
     <link rel="stylesheet" href="assets/css/informacoes-modal.css">
     <link rel="stylesheet" href="assets/css/hero-carousel.css?v=20261105-1">
-    <link rel="stylesheet" href="assets/css/hero-editorial.css?v=20261111-1">
+    <link rel="stylesheet" href="assets/css/hero-editorial.css?v=20261115-1">
+    <link rel="stylesheet" href="assets/css/boas-festas.css?v=20261115-1">
     <link rel="stylesheet" href="assets/css/catalogo-banner.css?v=20261111-1">
     <script defer src="assets/js/hero-carousel.js?v=20261107-2"></script>
-    <script defer src="assets/js/hero-editorial.js?v=20261111-2"></script>
 
     <style>
 
@@ -1398,7 +1398,6 @@
             font-size: 11px;
             font-weight: 700;
         }
-
         .lista-comentarios {
             display: flex;
             flex-direction: column;
@@ -3535,46 +3534,21 @@
          INÍCIO
     ===================================================== -->
 
-    <section class="hero-editorial" id="inicio" data-hero-editorial aria-labelledby="hero-editorial-title">
+    <section class="hero-editorial" id="inicio" aria-labelledby="hero-editorial-title">
         <div class="hero-editorial-copy">
             <p class="hero-editorial-eyebrow">FRAN7 · Coleção essencial 2027</p>
             <h1 class="hero-editorial-title" id="hero-editorial-title">Menos ruído.<br>Mais presença.</h1>
             <p class="hero-editorial-description">Peças essenciais, pensadas para durar. Descobre uma nova forma de vestir a tua história.</p>
-        </div>
-
-        <div class="hero-editorial-products-area">
-            <div class="hero-editorial-showcase" aria-label="Escolhe um produto e variante" aria-busy="true">
-                <p class="hero-editorial-status" data-editorial-status role="status">A carregar produtos do Supabase...</p>
-                <button class="hero-editorial-product hero-editorial-product--side" type="button" data-editorial-side="previous" data-editorial-product="0" aria-label="Produto anterior" disabled>
-                    <img alt="" hidden>
-                </button>
-                <button class="hero-editorial-product hero-editorial-product--featured" type="button" data-editorial-featured aria-label="Ampliar produto" disabled>
-                    <img alt="" hidden>
-                </button>
-                <button class="hero-editorial-product hero-editorial-product--side" type="button" data-editorial-side="next" data-editorial-product="0" aria-label="Produto seguinte" disabled>
-                    <img alt="" hidden>
-                </button>
-                <div class="hero-editorial-hint"><span aria-hidden="true">+</span> Toca para ver</div>
-            </div>
-
-            <div class="hero-editorial-bottom">
-                <div class="hero-editorial-caption" aria-live="off">
-                    <small data-editorial-color></small>
-                    <strong data-editorial-name></strong>
-                </div>
-                <div class="hero-editorial-actions">
-                    <a class="hero-editorial-cta" href="#produtos">Explorar coleção <span aria-hidden="true">↗</span></a>
-                    <button class="hero-editorial-toggle" type="button" data-editorial-toggle aria-pressed="false" aria-label="Pausar troca automática dos produtos">
-                        <span aria-hidden="true" data-editorial-toggle-icon>Ⅱ</span>
-                        <span data-editorial-toggle-label>Pausar</span>
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <div class="hero-editorial-lightbox" data-editorial-lightbox role="dialog" aria-modal="true" aria-label="Imagem ampliada" hidden>
-            <button class="hero-editorial-lightbox-close" type="button" data-editorial-close aria-label="Fechar imagem">&times;</button>
-            <img src="" alt="">
+            <a class="hero-editorial-launch" href="#produtos" aria-label="Ver T-shirt Tribe da coleção 2027">
+                <span class="hero-editorial-launch-image">
+                    <img src="assets/images/TRIBE.CASTANHA.jpeg" alt="T-shirt Tribe castanha">
+                </span>
+                <span class="hero-editorial-launch-copy">
+                    <small>LANÇAMENTO · COLEÇÃO 2027</small>
+                    <strong>T-shirt Tribe</strong>
+                </span>
+            </a>
+            <a class="hero-editorial-cta" href="#produtos">Explorar coleção <span aria-hidden="true">↗</span></a>
         </div>
     </section>
 
@@ -3592,6 +3566,17 @@
         class="produtos"
         id="produtos"
     >
+
+        <dialog class="boas-festas-dialog" id="boasFestasDialog" aria-labelledby="boasFestasTitle">
+            <div class="boas-festas-panel">
+                <button class="boas-festas-close" type="button" data-boas-festas-close aria-label="Fechar anúncio">&times;</button>
+                <p class="boas-festas-eyebrow">FRAN7 · Boas Festas</p>
+                <h2 id="boasFestasTitle">Celebra com estilo.</h2>
+                <p class="boas-festas-description">O boné e a T-shirt FRAN7: duas ideias para celebrares com estilo neste Natal e levares contigo para o Ano Novo.</p>
+                <div class="boas-festas-products" id="boasFestasProducts" aria-label="Produtos em destaque para as festas"></div>
+                <button class="boas-festas-continue" type="button" data-boas-festas-close>Continuar a explorar</button>
+            </div>
+        </dialog>
 
         <form class="pesquisa-inicio" id="pesquisaInicio" role="search">
             <label class="sr-only" for="pesquisarProdutos">Pesquisar produtos pelo nome</label>
@@ -5477,7 +5462,7 @@
     <script src="assets/js/fran7-supabase.js?v=20261106-1"></script>
     <script src="assets/js/fran7-banner-catalogo.js?v=20261111-1"></script>
     <script src="assets/js/fran7-pesquisa-produtos.js?v=20261107-1"></script>
-    <script src="assets/js/pocketbase-destaques-inicio.js?v=20261107-1"></script>
+    <script src="assets/js/fran7-destaques-inicio.js?v=20261115-1"></script>
     <script src="assets/js/favoritos.js?v=20261111-1"></script>
     <script src="assets/js/pocketbase-auth.js?v=20261107-1"></script>
     <script src="assets/js/fran7-comentarios-produto.js?v=20261104-1"></script>

@@ -95,3 +95,36 @@ o conteúdo de `migrations/20261104083000_fran7_product_comments.sql`.
 
 O plano gratuito pode pausar projetos pouco usados e não substitui backups.
 Exporta periodicamente os dados importantes e guarda a cópia fora do Supabase.
+
+## 8. Segurança da autenticação e proteção contra abuso
+
+- As palavras-passe são recebidas e verificadas pelo Supabase Auth, que as
+  guarda com bcrypt no servidor. Não as guardes nas tabelas `fran7_*`, no
+  `localStorage`, nem as transformes em hash no navegador; o site nunca deve
+  receber a chave `service_role`.
+- No painel Supabase, abre **Authentication → Rate Limits** e confirma limites
+  adequados para criação de contas, início de sessão e recuperação de
+  palavra-passe. Esses limites são aplicados no servidor; um contador no
+  navegador não os substitui.
+- Se a proteção contra bots exigir CAPTCHA, ativa o fornecedor em
+  **Authentication → Bot and Abuse Protection** e configura a chave secreta
+  apenas no painel. O widget/token do fornecedor tem de ser integrado antes de
+  exigir CAPTCHA no projeto.
+- O limite da função `fran7-ia` só fica ativo depois de aplicar
+  `migrations/20261027080000_fran7_ai_rate_limits.sql` e publicar a função. A
+  configuração local não comprova que a migração ou a função já estejam
+  aplicadas no projeto remoto.
+
+## 9. CSP e erros
+
+As páginas HTML usam uma Content Security Policy que limita scripts externos a
+origens usadas pelo site, bloqueia objetos incorporados e autoriza apenas os
+hashes dos scripts e handlers inline atuais. Scripts inline novos ou alterados
+precisam de hashes CSP atualizados; a longo prazo, migra-os para ficheiros
+locais e remove os handlers inline.
+
+O GitHub Pages não permite definir cabeçalhos HTTP personalizados neste
+repositório. Para adicionar proteções como `frame-ancestors`, HSTS e
+`X-Content-Type-Options`, configura-as também no CDN/proxy que servir o site.
+As páginas mostram mensagens genéricas para falhas de autenticação ou do banco;
+detalhes técnicos devem ficar apenas nos registos de servidor protegidos.
